@@ -145,8 +145,8 @@ L’ordre est M0 à M6, avec une première version en ligne dès M3. Les seuils 
 
 Dépôt, outillage, intégration continue : workspace uv, Ruff, mypy strict, pytest avec mesure de couverture (sans seuil), image Docker de test, GitHub Actions. Travail par branches et pull requests vers `main`.
 
-- [ ] Lint et tests passent en CI
-- [ ] L’image Docker se construit
+- [x] Lint et tests passent en CI
+- [x] L’image Docker se construit
 
 ### M1. Ingestion
 
