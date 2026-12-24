@@ -5,7 +5,7 @@ missing), then `Track.from_points` cleans them into a `Track`: aligned NumPy arr
 one entry per point. Cleaning rules:
 
 - points without a valid GPS position are dropped (for example when the GPS signal is
-  lost); at least two located points are required;
+  lost); at least two located points, at least 1 m apart overall, are required;
 - a few missing elevations are filled by linear interpolation along the distance; a file
   with fewer than two elevations is rejected;
 - optional channels (time, power, heart rate, device distance) are kept with NaN / NaT for
@@ -109,10 +109,14 @@ class Track:
 
         latitude = np.array([p.latitude_deg for p in located], dtype=np.float64)
         longitude = np.array([p.longitude_deg for p in located], dtype=np.float64)
+        distance = cumulative_distance_m(latitude, longitude)
+        if distance[-1] < 1.0:
+            raise EmptyTrackError(
+                f"{source} does not move: all its points are at the same position. "
+                "Use a file of a ride or route with a GPS track."
+            )
         elevation = _fill_elevation(
-            _to_float_array([p.elevation_m for p in located]),
-            cumulative_distance_m(latitude, longitude),
-            source,
+            _to_float_array([p.elevation_m for p in located]), distance, source
         )
         return cls(
             latitude_deg=latitude,

@@ -90,3 +90,8 @@ def test_to_dataframe_has_one_row_per_point_and_only_present_channels() -> None:
         "power_w",
     ]
     assert len(frame) == 2
+
+
+def test_a_track_that_does_not_move_is_rejected() -> None:
+    with pytest.raises(EmptyTrackError, match=r"ride\.gpx does not move"):
+        Track.from_points([point(45.0), point(45.0)], source="ride.gpx")
