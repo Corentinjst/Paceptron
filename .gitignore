@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+
+# Tooling caches
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Raw datasets (downloaded by scripts, never versioned)
+data/raw/
+
+# Local Claude settings
+.claude/settings.local.json
+
+# OS
+.DS_Store
