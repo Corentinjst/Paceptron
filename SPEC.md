@@ -1,88 +1,88 @@
-# Paceptron : cahier des charges
+# Paceptron: specification
 
-24 déc. 2026 · @Corentin
+Dec 24, 2026 · @Corentin
 
-## Vision et consignes
+## Vision and guidelines
 
-Paceptron (pace + perceptron) est une application web qui, à partir d’un parcours GPX et d’un profil de cycliste, calcule la répartition d’effort la plus efficace et la montre sur une carte. C’est un projet de portfolio (software engineering et ML), porté par un développeur novice en cyclisme et sans capteur de puissance.
+Paceptron (pace + perceptron) is a web application that, given a GPX route and a rider profile, computes the most efficient effort distribution and shows it on a map. It is a portfolio project (software engineering and ML), built by a developer who is new to cycling and has no power meter.
 
-**Périmètre**
+**Scope**
 
-- Cœur du projet : milestones M0 à M4.
-- Bonus : M5 (deep learning). Finition : M6.
-- Extension facultative : comparer l’optimiseur à un agent de reinforcement learning (Gymnasium, Stable-Baselines3).
+- Core of the project: milestones M0 to M4.
+- Bonus: M5 (deep learning). Polish: M6.
+- Optional extension: compare the optimizer with a reinforcement learning agent (Gymnasium, Stable-Baselines3).
 
-**Consignes pour Claude Code**
+**Guidelines for Claude Code**
 
-1. Avancer un milestone à la fois et ne passer au suivant qu’une fois ses critères de validation remplis.
-2. Écrire les tests avec le code, d’abord sur des cas physiques calculables à la main.
-3. Expliquer les notions de cyclisme (CdA, puissance critique, W′) dans le README et le code.
-4. Ne jamais présenter une valeur estimée comme mesurée.
-5. Demander avant d’ajouter un service payant ou une dépendance à une plateforme externe.
-6. Converser avec le porteur du projet en français.
-7. Écrire toute la codebase en anglais : noms, commentaires, tests, messages de commit, README et documentation du dépôt.
-8. Livrer l’application entièrement en anglais : interface, messages d’erreur, exports PDF. Ce cahier des charges reste en français.
+1. Work on one milestone at a time and only move on once its validation criteria are met.
+2. Write tests alongside the code, starting with physical cases that can be computed by hand.
+3. Explain cycling concepts (CdA, critical power, W′) in the README and in the code.
+4. Never present an estimated value as a measured one.
+5. Ask before adding a paid service or a dependency on an external platform.
+6. Talk with the project owner in French.
+7. Write the whole codebase in English: names, comments, tests, commit messages, README, this specification and the repository documentation.
+8. Ship the application entirely in English: interface, error messages, PDF exports.
 
-## Parcours utilisateur et UX
+## User journey and UX
 
-Un visiteur doit obtenir un premier résultat en un clic, sans compte ni capteur.
+A visitor must get a first result in one click, with no account and no sensor.
 
-### 1. Accueil
+### 1. Home
 
-Carte 3D animée d’un col avec deux cyclistes virtuels. Deux actions : « Try a sample rider » et « Create my profile ».
+Animated 3D map of a mountain pass with two virtual riders. Two actions: “Try a sample rider” and “Create my profile”.
 
-### 2. Profil du coureur
+### 2. Rider profile
 
-- Essentiel : poids, taille, niveau (débutant, amateur, expert), type et poids du vélo.
-- Position : mains en haut, en bas du guidon, ou contre-la-montre (sert à estimer le CdA).
-- Avancé et facultatif : puissance critique, W′, fréquence cardiaque maximale, import de fichiers FIT.
-- Si la puissance est inconnue, elle est estimée d’après le niveau et affichée comme « estimated ».
+- Essentials: weight, height, level (beginner, amateur, expert), bike type and weight.
+- Position: hands on the tops, in the drops, or time-trial (used to estimate CdA).
+- Advanced and optional: critical power, W′, maximum heart rate, FIT file import.
+- If power is unknown, it is estimated from the level and displayed as “estimated”.
 
-### 3. Parcours et conditions
+### 3. Route and conditions
 
-- Bibliothèque de parcours ou import GPX.
-- Affichage : distance, dénivelé, profil d’altitude, montées détectées.
-- Date et heure de départ, avec météo automatique si les prévisions existent, sinon réglage manuel du vent et de la température.
-- Objectif : « As fast as possible » ou « Finish comfortably ».
+- Route library or GPX import.
+- Display: distance, elevation gain, elevation profile, detected climbs.
+- Start date and time, with automatic weather when a forecast exists, otherwise manual wind and temperature settings.
+- Goal: “As fast as possible” or “Finish comfortably”.
 
-### 4. Calcul
+### 4. Computation
 
-Progression avec les vraies étapes (nettoyage de l’altitude, segmentation, vent, optimisation), puis affichage automatique du résultat.
+Progress shown with the real steps (elevation cleaning, segmentation, wind, optimization), then the result is displayed automatically.
 
-### 5. Résultats
+### 5. Results
 
-- Temps prévu avec marge d’incertitude, vitesse moyenne, gain face à un effort constant.
-- Carte colorée selon la puissance conseillée.
-- Graphique altitude, puissance et W′ restant, synchronisé avec la carte.
-- Course contre un « fantôme » à puissance constante.
-- Feuille de route en watts et en effort ressenti (« easy », « steady », « hard »).
+- Predicted time with an uncertainty margin, average speed, gain over a constant effort.
+- Map colored by recommended power.
+- Elevation, power and remaining W′ chart, synchronized with the map.
+- Race against a constant-power “ghost”.
+- Pacing sheet in watts and in perceived effort (“easy”, “steady”, “hard”).
 
-### 6. Ajuster et exporter
+### 6. Adjust and export
 
-Modifier une hypothèse (vent, poids, départ prudent), comparer deux scénarios côte à côte, exporter en PDF ou en fichier de parcours, partager un lien.
+Change an assumption (wind, weight, conservative start), compare two scenarios side by side, export as PDF or route file, share a link.
 
-### Cas d’erreur à gérer
+### Error cases to handle
 
-- GPX illisible : message clair indiquant quoi corriger.
-- Altitude absente : complétée par un modèle de terrain.
-- Parcours trop dur pour le profil : avertissement, pas de stratégie irréaliste.
-- Données estimées : incertitude plus large, et mention que le conseil n’est ni médical ni validé sur route.
+- Unreadable GPX: clear message saying what to fix.
+- Missing elevation: filled in from a terrain model.
+- Route too hard for the profile: warning, no unrealistic strategy.
+- Estimated data: wider uncertainty, and a note that the advice is neither medical nor validated on the road.
 
-## Fonctionnalités et modèle de calcul
+## Features and computation model
 
-| Fonctionnalité | Contenu | Milestone |
+| Feature | Content | Milestone |
 | --- | --- | --- |
-| Ingestion | GPX, FIT et TCX, lissage de l’altitude, segments avec pente et cap | M1 |
-| Simulation | Puissance vers vitesse, avec vent et météo | M2 |
-| Application web | Profil, choix ou import du parcours, carte, graphiques | M3 |
-| Stratégie | Optimisation de la puissance sous contrainte physiologique | M4 |
-| Scénarios | Comparaison, export PDF et fichier, lien de partage | M4, M6 |
-| Personnalisation | Dérive cardiaque et fatigue prédites | M5 |
-| Démo | Course fantôme 3D, profils fictifs, parcours préchargés | M6 |
+| Ingestion | GPX, FIT and TCX, elevation smoothing, segments with grade and heading | M1 |
+| Simulation | Power to speed, with wind and weather | M2 |
+| Web application | Profile, route selection or import, map, charts | M3 |
+| Strategy | Power optimization under a physiological constraint | M4 |
+| Scenarios | Comparison, PDF and file export, share link | M4, M6 |
+| Personalization | Predicted heart-rate drift and fatigue | M5 |
+| Demo | 3D ghost race, fictional profiles, preloaded routes | M6 |
 
-### Physique
+### Physics
 
-Puissance au pédalier (modèle de Martin et al., forme simplifiée proposée). v est la vitesse au sol, v\_air la vitesse relative à l’air, θ l’angle de pente, η le rendement de la transmission :
+Crank power (Martin et al. model, proposed simplified form). v is ground speed, v\_air the speed relative to the air, θ the slope angle, η the drivetrain efficiency:
 
 ```latex
 P = \frac{v}{\eta}\left(\tfrac{1}{2}\rho\,C_dA\,v_{air}|v_{air}| + mg\,(C_{rr}\cos\theta + \sin\theta) + ma\right)
@@ -90,139 +90,139 @@ P = \frac{v}{\eta}\left(\tfrac{1}{2}\rho\,C_dA\,v_{air}|v_{air}| + mg\,(C_{rr}\c
 
 ### Fatigue
 
-W′ est l’énergie disponible au-dessus de la puissance critique (CP). Au-dessus de CP, elle se vide à raison de P − CP. En dessous, proposition de récupération différentielle :
+W′ is the energy available above critical power (CP). Above CP, it is depleted at a rate of P − CP. Below CP, proposed differential recovery:
 
 ```latex
 \frac{dW'_{bal}}{dt} = (CP - P)\,\frac{W'_0 - W'_{bal}}{W'_0}
 ```
 
-### Optimisation
+### Optimization
 
-Minimiser le temps total, avec W′ restant toujours positif et une puissance bornée. Outils prévus : CasADi et IPOPT. La référence de comparaison est une puissance constante soumise aux mêmes contraintes.
+Minimize total time, with remaining W′ always positive and bounded power. Planned tools: CasADi and IPOPT. The baseline is a constant power subject to the same constraints.
 
-## Architecture et technologies
+## Architecture and technologies
 
-Le moteur de calcul est une bibliothèque Python indépendante de l’interface et de toute plateforme externe.
+The computation engine is a Python library independent of the interface and of any external platform.
 
-| Couche | Technologies |
+| Layer | Technologies |
 | --- | --- |
-| Moteur | Python, NumPy, pandas, SciPy, gpxpy, fitdecode, CasADi, IPOPT |
-| API | FastAPI en fonction Python sur Vercel, sans worker permanent |
+| Engine | Python, NumPy, pandas, SciPy, gpxpy, fitdecode, CasADi, IPOPT |
+| API | FastAPI as a Python function on Vercel, no long-running worker |
 | Interface | React, TypeScript, MapLibre GL, deck.gl, Apache ECharts |
 | Machine learning | PyTorch, MLflow, ONNX |
-| Qualité et déploiement | uv (workspace), pytest, pytest-cov, Ruff, mypy (strict), Playwright, Docker, GitHub Actions |
+| Quality and deployment | uv (workspace), pytest, pytest-cov, Ruff, mypy (strict), Playwright, Docker, GitHub Actions |
 
-**Hébergement : Vercel.** Sur l’offre gratuite (usage personnel non commercial), une fonction dure au plus 300 s, et un paquet Python est limité à 500 Mo ([limites Vercel](https://vercel.com/docs/functions/limitations)). RQ, prévu au départ, est retiré car il demande un processus permanent. Dès M3, vérifier que CasADi et IPOPT se déploient. Pour M5, inférer avec ONNX Runtime sans embarquer PyTorch.
+**Hosting: Vercel.** On the free plan (personal, non-commercial use), a function runs for at most 300 s, and a Python bundle is limited to 500 MB ([Vercel limits](https://vercel.com/docs/functions/limitations)). RQ, initially planned, is dropped because it needs a long-running process. From M3, check that CasADi and IPOPT deploy. For M5, run inference with ONNX Runtime without bundling PyTorch.
 
-**Docker** ne sert pas à l’hébergement : c’est une image de test reproductible (installe le moteur et lance les tests), construite en CI.
+**Docker** is not used for hosting: it is a reproducible test image (installs the engine and runs the tests), built in CI.
 
-**Organisation** : workspace uv, chaque dossier Python (`core/`, puis `api/`, `ml/`) est un paquet avec ses propres dépendances, pour que le déploiement Vercel n’embarque ni PyTorch ni le code ML. Les dossiers sont créés au milestone qui en a besoin.
+**Layout**: uv workspace; each Python folder (`core/`, then `api/`, `ml/`) is a package with its own dependencies, so that the Vercel deployment bundles neither PyTorch nor the ML code. Folders are created at the milestone that needs them.
 
-**Licence** : aucune. Le code est public pour le portfolio, tous droits réservés.
+**License**: none. The code is public for portfolio purposes, all rights reserved.
 
-Arborescence proposée :
+Proposed tree:
 
 ```
-core/        moteur : ingestion, physique, fatigue, optimisation
-api/         FastAPI et tâches de calcul
-web/         application React
-ml/          préparation des données, entraînement, évaluation
-data/        scripts de téléchargement (aucune donnée personnelle versionnée)
-tests/       unitaires, intégration, bout en bout
+core/        engine: ingestion, physics, fatigue, optimization
+api/         FastAPI and computation tasks
+web/         React application
+ml/          data preparation, training, evaluation
+data/        download scripts (no personal data versioned)
+tests/       unit, integration, end-to-end
 ```
 
-Toutes les sources alimentent un même format interne « profil du coureur » (poids, CP, W′, historique) :
+All sources feed a single internal “rider profile” format (weight, CP, W′, history):
 
-1. Saisie manuelle ou profil fictif.
-2. Import de fichiers FIT ou GPX fournis par le coureur.
-3. Plus tard, connecteurs externes (Intervals.icu, Garmin), après vérification de leurs conditions.
+1. Manual entry or fictional profile.
+2. Import of FIT or GPX files provided by the rider.
+3. Later, external connectors (Intervals.icu, Garmin), after checking their terms.
 
-## Milestones et validation
+## Milestones and validation
 
-L’ordre est M0 à M6, avec une première version en ligne dès M3. Les seuils chiffrés sont des propositions à ajuster après les premières mesures.
+The order is M0 to M6, with a first online version from M3. Numeric thresholds are proposals to be adjusted after the first measurements.
 
-### M0. Socle
+### M0. Foundation
 
-Dépôt, outillage, intégration continue : workspace uv, Ruff, mypy strict, pytest avec mesure de couverture (sans seuil), image Docker de test, GitHub Actions. Travail par branches et pull requests vers `main`.
+Repository, tooling, continuous integration: uv workspace, Ruff, strict mypy, pytest with coverage measurement (no threshold), Docker test image, GitHub Actions. Work on branches with pull requests to `main`.
 
-- [x] Lint et tests passent en CI
-- [x] L’image Docker se construit
+- [x] Lint and tests pass in CI
+- [x] The Docker image builds
 
 ### M1. Ingestion
 
-Lire GPX, FIT et TCX (format des collections de Fister), lisser l’altitude, segmenter.
+Read GPX, FIT and TCX (format of the Fister collections), smooth elevation, segment.
 
-- [ ] Distance à moins de 1 % d’une référence
-- [ ] Dénivelé à moins de 10 % d’une référence
-- [ ] Fichiers corrompus ou incomplets rejetés avec un message clair
+- [ ] Distance within 1% of a reference
+- [ ] Elevation gain within 10% of a reference
+- [ ] Corrupted or incomplete files rejected with a clear message
 
-### M2. Moteur physique
+### M2. Physics engine
 
-Puissance vers vitesse, météo, estimation du CdA (méthode de Chung).
+Power to speed, weather, CdA estimation (Chung method).
 
-**Préalable, à faire dès M1 :** un script d’audit compte, par cycliste, les sorties à vélo contenant à la fois GPS, altitude et puissance (au moins 90 % des points). Seuil proposé pour continuer : au moins 30 sorties extérieures pour un même cycliste, dont 20 pour le calibrage et 10 pour le test. Sinon, s’arrêter et chercher une autre source.
+**Prerequisite, to be done during M1:** an audit script counts, per rider, the bike rides containing GPS, elevation and power together (on at least 90% of points). Proposed threshold to continue: at least 30 outdoor rides for a single rider, 20 for calibration and 10 for testing. Otherwise, stop and look for another source.
 
-- [ ] Tests analytiques : plat sans vent, forte montée, vent de face contre vent arrière
-- [ ] Erreur de temps mesurée sur des sorties non utilisées pour le calibrage (cible : médiane sous 5 %)
+- [ ] Analytical tests: flat with no wind, steep climb, headwind versus tailwind
+- [ ] Time error measured on rides not used for calibration (target: median below 5%)
 
-### M3. Première version en ligne
+### M3. First online version
 
-Import GPX, puissance choisie, simulation sur la carte.
+GPX import, chosen power, simulation on the map.
 
-- [ ] Un exemple testable en un clic sur l’URL publique
-- [ ] Test de bout en bout avec Playwright
+- [ ] An example testable in one click on the public URL
+- [ ] End-to-end test with Playwright
 
-### M4. Fatigue et optimisation
+### M4. Fatigue and optimization
 
-W′bal, optimisation, comparaison de scénarios.
+W′bal, optimization, scenario comparison.
 
-- [ ] W′ ne devient jamais négatif
-- [ ] Le temps optimisé n’est jamais pire que la puissance constante, à contraintes égales
-- [ ] Sur terrain plat sans vent, la stratégie est quasi constante
+- [ ] W′ never becomes negative
+- [ ] The optimized time is never worse than constant power, under equal constraints
+- [ ] On flat terrain with no wind, the strategy is nearly constant
 
-### M5. Personnalisation par deep learning
+### M5. Deep learning personalization
 
-Prédire la fréquence cardiaque et sa dérive (TCN, puis Transformer).
+Predict heart rate and its drift (TCN, then Transformer).
 
-- [ ] Baseline simple établie avant tout réseau de neurones
-- [ ] Le modèle la bat sur des cyclistes jamais vus
-- [ ] Résultats reproductibles et suivis dans MLflow
+- [ ] Simple baseline established before any neural network
+- [ ] The model beats it on riders never seen
+- [ ] Reproducible results tracked in MLflow
 
-### M6. Finition portfolio
+### M6. Portfolio polish
 
-- [ ] Course fantôme 3D
-- [ ] README avec schéma d’architecture, résultats et limites
-- [ ] Vidéo de démonstration
+- [ ] 3D ghost race
+- [ ] README with architecture diagram, results and limitations
+- [ ] Demo video
 
-## Données et protocole de validation
+## Data and validation protocol
 
-Le développement ne dépend d’aucune donnée personnelle du porteur du projet.
+Development does not depend on any personal data of the project owner.
 
-| Source | Contenu | Usage | Point à vérifier |
+| Source | Content | Use | To check |
 | --- | --- | --- | --- |
-| [Collections de Fister et al.](https://www.researchgate.net/publication/320851785_A_collection_of_sport_activity_datasets_with_an_emphasis_on_powermeter_data) | Activités TCX anonymisées d’un petit groupe de cyclistes, volume avec puissance non publié | Parsing (M1), physique (M2) | Présence du GPS et de la puissance. Recherche seulement, tracés à ne pas publier |
-| [GoldenCheetah OpenData](https://osf.io/6hfpz/) | Puissance, FC, cadence, distance, altitude, sans GPS | Fatigue et deep learning (M4, M5) | Filtrer le vélo, retirer les valeurs aberrantes |
-| [Courses géolocalisées](https://www.researchgate.net/publication/384929754_Geospatial_Road_Cycling_Race_Results_Data_Set) | Tracés GPX et résultats de courses | Parcours de démonstration | Licence |
-| [Open-Meteo](https://open-meteo.com/en/terms) | Météo passée et prévisions | Vent, température | Usage non commercial, attribution |
-| IGN ou Copernicus | Altitude | Corriger le profil | Accès et licence |
-| Données synthétiques | Sorties générées par le moteur | Tests unitaires | Ne valident pas la physique |
+| [Fister et al. collections](https://www.researchgate.net/publication/320851785_A_collection_of_sport_activity_datasets_with_an_emphasis_on_powermeter_data) | Anonymized TCX activities from a small group of cyclists, volume with power not published | Parsing (M1), physics (M2) | Presence of GPS and power. Research only, tracks must not be published |
+| [GoldenCheetah OpenData](https://osf.io/6hfpz/) | Power, HR, cadence, distance, elevation, no GPS | Fatigue and deep learning (M4, M5) | Filter cycling, remove outliers |
+| [Geospatial race results](https://www.researchgate.net/publication/384929754_Geospatial_Road_Cycling_Race_Results_Data_Set) | GPX tracks and race results | Demo routes | License |
+| [Open-Meteo](https://open-meteo.com/en/terms) | Historical weather and forecasts | Wind, temperature | Non-commercial use, attribution |
+| IGN or Copernicus | Elevation | Correct the profile | Access and license |
+| Synthetic data | Rides generated by the engine | Unit tests | Do not validate the physics |
 
-### Protocole
+### Protocol
 
-- Physique : estimer CdA et roulement (et la masse si inconnue) sur une partie des sorties, mesurer l’erreur sur les autres, les plus récentes de préférence. Masse et coefficients sont difficiles à séparer : signaler cette incertitude.
-- Deep learning : séparer entraînement, validation et test par cycliste, pour éviter les fuites.
-- Démo : profils fictifs débutant, amateur et expert sur des parcours connus.
-- Publier les métriques d’erreur et la comparaison aux baselines dans le README.
+- Physics: estimate CdA and rolling resistance (and mass if unknown) on part of the rides, measure the error on the others, preferably the most recent. Mass and coefficients are hard to separate: report this uncertainty.
+- Deep learning: split training, validation and test by rider, to avoid leakage.
+- Demo: fictional beginner, amateur and expert profiles on well-known routes.
+- Publish error metrics and the comparison with baselines in the README.
 
-## Contraintes et limites
+## Constraints and limitations
 
-- **Strava** : aucune donnée de son API dans l’IA, ni en entraînement ni en fonctionnement ([politique API](https://www.strava.com/legal/api_policy), rapportée par des [sources tierces](https://aifitnessapi.com/integrate/strava-api)). Pas d’intégration dans ce projet sans confirmation de Strava.
-- **Vie privée** : couper le début et la fin des traces publiées pour masquer les domiciles. Demander un accord écrit pour les fichiers donnés par des proches.
-- **Licences** : vérifier chaque jeu de données avant de le redistribuer. Le dépôt contient des scripts de téléchargement, pas les données.
-- **Honnêteté** : les stratégies conseillées n’ont pas été testées sur route, et le README doit le dire.
+- **Strava**: no data from its API in AI, neither for training nor at runtime ([API policy](https://www.strava.com/legal/api_policy), as reported by [third-party sources](https://aifitnessapi.com/integrate/strava-api)). No integration in this project without confirmation from Strava.
+- **Privacy**: trim the start and end of published tracks to hide homes. Ask for written consent for files given by friends or family.
+- **Licenses**: check each dataset before redistributing it. The repository contains download scripts, not the data.
+- **Honesty**: the recommended strategies have not been tested on the road, and the README must say so.
 
-### Questions ouvertes
+### Open questions
 
-- [ ] Fister suffit-il pour valider M2 ? Non vérifié : lancer l’audit décrit en M2 avant de s’y fier.
-- [x] Hébergement de la démo publique : Vercel (décidé).
-- [ ] Poste visé (ML, AI engineering, software) : pas encore fixé. M5 reste un bonus, à décider après M4.
+- [ ] Is Fister enough to validate M2? Not verified: run the audit described in M2 before relying on it.
+- [x] Hosting of the public demo: Vercel (decided).
+- [ ] Target role (ML, AI engineering, software): not decided yet. M5 remains a bonus, to be decided after M4.
