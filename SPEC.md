@@ -110,9 +110,15 @@ Le moteur de calcul est une bibliothèque Python indépendante de l’interface 
 | API | FastAPI en fonction Python sur Vercel, sans worker permanent |
 | Interface | React, TypeScript, MapLibre GL, deck.gl, Apache ECharts |
 | Machine learning | PyTorch, MLflow, ONNX |
-| Qualité et déploiement | uv, pytest, Ruff, Playwright, Docker, GitHub Actions |
+| Qualité et déploiement | uv (workspace), pytest, pytest-cov, Ruff, mypy (strict), Playwright, Docker, GitHub Actions |
 
 **Hébergement : Vercel.** Sur l’offre gratuite (usage personnel non commercial), une fonction dure au plus 300 s, et un paquet Python est limité à 500 Mo ([limites Vercel](https://vercel.com/docs/functions/limitations)). RQ, prévu au départ, est retiré car il demande un processus permanent. Dès M3, vérifier que CasADi et IPOPT se déploient. Pour M5, inférer avec ONNX Runtime sans embarquer PyTorch.
+
+**Docker** ne sert pas à l’hébergement : c’est une image de test reproductible (installe le moteur et lance les tests), construite en CI.
+
+**Organisation** : workspace uv, chaque dossier Python (`core/`, puis `api/`, `ml/`) est un paquet avec ses propres dépendances, pour que le déploiement Vercel n’embarque ni PyTorch ni le code ML. Les dossiers sont créés au milestone qui en a besoin.
+
+**Licence** : aucune. Le code est public pour le portfolio, tous droits réservés.
 
 Arborescence proposée :
 
@@ -137,7 +143,7 @@ L’ordre est M0 à M6, avec une première version en ligne dès M3. Les seuils 
 
 ### M0. Socle
 
-Dépôt, outillage, intégration continue.
+Dépôt, outillage, intégration continue : workspace uv, Ruff, mypy strict, pytest avec mesure de couverture (sans seuil), image Docker de test, GitHub Actions. Travail par branches et pull requests vers `main`.
 
 - [ ] Lint et tests passent en CI
 - [ ] L’image Docker se construit
