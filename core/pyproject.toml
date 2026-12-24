@@ -4,7 +4,13 @@ version = "0.1.0"
 description = "Physics-based pacing engine for road cycling"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "defusedxml>=0.7.1",
+    "garmin-fit-sdk>=21.223.0",
+    "gpxpy>=1.6.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+]
 
 [build-system]
 requires = ["hatchling"]
