@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="paceptron-tests" xmlns="http://www.topografix.com/GPX/1/1"
+     xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">
+  <trk>
+    <name>Synthetic ride, two segments</name>
+    <trkseg>
+      <trkpt lat="45.000" lon="6.000"><ele>100.0</ele><time>2026-06-01T08:00:00Z</time>
+        <extensions><power>200</power><gpxtpx:TrackPointExtension><gpxtpx:hr>140</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions>
+      </trkpt>
+      <trkpt lat="45.001" lon="6.000"><ele>101.0</ele><time>2026-06-01T08:00:20Z</time>
+        <extensions><power>210</power><gpxtpx:TrackPointExtension><gpxtpx:hr>142</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions>
+      </trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="45.002" lon="6.000"><ele>102.0</ele><time>2026-06-01T08:05:00Z</time></trkpt>
+      <trkpt lat="45.003" lon="6.000"><ele>103.0</ele><time>2026-06-01T08:05:20Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

@@ -17,9 +17,11 @@ paceptron = { workspace = true }
 [dependency-groups]
 dev = [
     "mypy",
+    "pandas-stubs>=3.1.2.261202",
     "pytest",
     "pytest-cov",
     "ruff",
+    "types-defusedxml>=0.7.0.20260504",
 ]
 
 [tool.ruff]
@@ -29,10 +31,13 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "N"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["paceptron"]
+
 [tool.mypy]
 strict = true
 python_version = "3.12"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--strict-markers"]
+addopts = ["--strict-markers", "--import-mode=importlib"]
