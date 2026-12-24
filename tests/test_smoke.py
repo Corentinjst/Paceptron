@@ -1,6 +1,7 @@
-import paceptron
+from importlib.metadata import version
 
 
-def test_package_exposes_version() -> None:
-    assert isinstance(paceptron.__version__, str)
-    assert paceptron.__version__
+def test_package_is_installed_with_a_version() -> None:
+    import paceptron  # noqa: F401  # the package must be importable
+
+    assert version("paceptron")
