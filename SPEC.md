@@ -41,7 +41,7 @@ Animated 3D map of a mountain pass with two virtual riders. Two actions: “Try 
 ### 3. Route and conditions
 
 - Route library or GPX import.
-- Display: distance, elevation gain, elevation profile, detected climbs.
+- Display: distance, elevation gain, elevation profile, detected climbs (climb detection is planned for M3).
 - Start date and time, with automatic weather when a forecast exists, otherwise manual wind and temperature settings.
 - Goal: “As fast as possible” or “Finish comfortably”.
 
@@ -64,7 +64,7 @@ Change an assumption (wind, weight, conservative start), compare two scenarios s
 ### Error cases to handle
 
 - Unreadable GPX: clear message saying what to fix.
-- Missing elevation: filled in from a terrain model.
+- Missing elevation: filled in from a terrain model (from M3; until then, the file is rejected with a clear message).
 - Route too hard for the profile: warning, no unrealistic strategy.
 - Estimated data: wider uncertainty, and a note that the advice is neither medical nor validated on the road.
 
@@ -106,7 +106,7 @@ The computation engine is a Python library independent of the interface and of a
 
 | Layer | Technologies |
 | --- | --- |
-| Engine | Python, NumPy, pandas, SciPy, gpxpy, fitdecode, CasADi, IPOPT |
+| Engine | Python, NumPy, pandas, SciPy, gpxpy, garmin-fit-sdk, defusedxml, CasADi, IPOPT |
 | API | FastAPI as a Python function on Vercel, no long-running worker |
 | Interface | React, TypeScript, MapLibre GL, deck.gl, Apache ECharts |
 | Machine learning | PyTorch, MLflow, ONNX |
@@ -152,15 +152,26 @@ Repository, tooling, continuous integration: uv workspace, Ruff, strict mypy, py
 
 Read GPX, FIT and TCX (format of the Fister collections), smooth elevation, segment.
 
-- [ ] Distance within 1% of a reference
-- [ ] Elevation gain within 10% of a reference
-- [ ] Corrupted or incomplete files rejected with a clear message
+Choices made:
+- All formats become one `Track` (NumPy arrays). Points without a GPS position are dropped; a few missing elevations are interpolated; files with no elevation are rejected.
+- FIT is read with the official `garmin-fit-sdk` (typed), TCX with an own parser on `defusedxml`, GPX with `gpxpy`. The format is chosen by the file extension.
+- Distance: haversine on a spherical Earth (error below 0.3% against the WGS84 ellipsoid).
+- Elevation: resampled every 5 m of distance, then Gaussian smoothing (sigma 50 m); gain is the sum of the rises of the smoothed profile.
+- Segments: fixed 100 m (configurable), with grade and heading; the last one may be shorter.
+- Distance is compared with the device distance on continuously recorded steps only (at most 10 s apart): devices stop counting during pauses while the GPS position can still move.
+- Device ascents are manufacturer estimates, so the gain criterion is checked on the median over reference rides.
+
+Results ([details](docs/results/m1.md)):
+
+- [x] Distance within 1% of a reference: within 1% of WGS84 arcs; on 5 public FIT rides, every ride within 1% of the device; on 3,607 Fister rides, median absolute error 0.25% (0.16% and 93% of rides within 1% above 18 km/h; slow mountain-bike rides are inflated by GPS jitter).
+- [x] Elevation gain within 10% of a reference: synthetic profiles within 10%; median absolute error of 5% against the device ascent on 5 public FIT rides.
+- [x] Corrupted or incomplete files rejected with a clear message
 
 ### M2. Physics engine
 
 Power to speed, weather, CdA estimation (Chung method).
 
-**Prerequisite, to be done during M1:** an audit script counts, per rider, the bike rides containing GPS, elevation and power together (on at least 90% of points). Proposed threshold to continue: at least 30 outdoor rides for a single rider, 20 for calibration and 10 for testing. Otherwise, stop and look for another source.
+**Prerequisite, done during M1 (passed: athlete 2 has 594 qualifying rides, see [results](docs/results/m1.md)):** an audit script counts, per rider, the bike rides containing GPS, elevation and power together (on at least 90% of points). Proposed threshold to continue: at least 30 outdoor rides for a single rider, 20 for calibration and 10 for testing. Otherwise, stop and look for another source.
 
 - [ ] Analytical tests: flat with no wind, steep climb, headwind versus tailwind
 - [ ] Time error measured on rides not used for calibration (target: median below 5%)
@@ -200,7 +211,7 @@ Development does not depend on any personal data of the project owner.
 
 | Source | Content | Use | To check |
 | --- | --- | --- | --- |
-| [Fister et al. collections](https://www.researchgate.net/publication/320851785_A_collection_of_sport_activity_datasets_with_an_emphasis_on_powermeter_data) | Anonymized TCX activities from a small group of cyclists, volume with power not published | Parsing (M1), physics (M2) | Presence of GPS and power. Research only, tracks must not be published |
+| [Fister et al. collections](https://www.researchgate.net/publication/320851785_A_collection_of_sport_activity_datasets_with_an_emphasis_on_powermeter_data) | 6,082 anonymized TCX activities from 4 athletes (3,757 bike rides with GPS, 1,708 with GPS, elevation and power on at least 90% of points) | Parsing (M1), physics (M2) | Presence of GPS and power. Research only, tracks must not be published |
 | [GoldenCheetah OpenData](https://osf.io/6hfpz/) | Power, HR, cadence, distance, elevation, no GPS | Fatigue and deep learning (M4, M5) | Filter cycling, remove outliers |
 | [Geospatial race results](https://www.researchgate.net/publication/384929754_Geospatial_Road_Cycling_Race_Results_Data_Set) | GPX tracks and race results | Demo routes | License |
 | [Open-Meteo](https://open-meteo.com/en/terms) | Historical weather and forecasts | Wind, temperature | Non-commercial use, attribution |
@@ -223,6 +234,6 @@ Development does not depend on any personal data of the project owner.
 
 ### Open questions
 
-- [ ] Is Fister enough to validate M2? Not verified: run the audit described in M2 before relying on it.
+- [x] Is Fister enough to validate M2? Yes for volume: the audit finds 131 to 594 qualifying rides per athlete (threshold 30). Athletes 1 and 4 ride mountain bikes; prefer athletes 2 and 3 for road physics.
 - [x] Hosting of the public demo: Vercel (decided).
 - [ ] Target role (ML, AI engineering, software): not decided yet. M5 remains a bonus, to be decided after M4.
