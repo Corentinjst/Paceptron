@@ -14,6 +14,7 @@ RUN uv sync --frozen --no-install-workspace
 
 COPY core/ core/
 COPY tests/ tests/
+COPY scripts/ scripts/
 RUN uv sync --frozen
 
 CMD ["uv", "run", "--frozen", "pytest", "--cov=paceptron"]
