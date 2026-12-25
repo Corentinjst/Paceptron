@@ -14,10 +14,10 @@ from paceptron.ingestion.loader import load_track
 from paceptron.ingestion.smoothing import smooth_elevation
 from paceptron.ingestion.segmentation import segment_track
 
-track = load_track("ride.gpx")           # GPX, TCX or FIT
-profile = smooth_elevation(track)        # cleaned elevation profile
+track = load_track("ride.gpx")  # GPX, TCX or FIT
+profile = smooth_elevation(track)  # cleaned elevation profile
 print(track.total_distance_m, profile.gain_m)
-segments = segment_track(track)          # 100 m segments with grade and heading
+segments = segment_track(track)  # 100 m segments with grade and heading
 ```
 
 - **Reading**: GPX (recorded tracks and planned routes), TCX and FIT become the same
