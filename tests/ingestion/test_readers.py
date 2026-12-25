@@ -12,6 +12,7 @@ from paceptron.ingestion.errors import (
     UnsupportedFormatError,
 )
 from paceptron.ingestion.loader import load_track
+from paceptron.ingestion.tcx import parse_tcx
 
 FitWriter = Callable[[list[dict[str, Any]]], Path]
 
@@ -167,3 +168,9 @@ def test_extension_is_case_insensitive(fixtures_dir: Path, tmp_path: Path) -> No
 def test_unsupported_extension_lists_supported_formats(tmp_path: Path) -> None:
     with pytest.raises(UnsupportedFormatError, match=r"ride\.kml .* Use one of: .gpx, .tcx, .fit"):
         load_track(tmp_path / "ride.kml")
+
+
+def test_tcx_raw_parse_gives_sport_and_uncleaned_points(fixtures_dir: Path) -> None:
+    activity = parse_tcx((fixtures_dir / "ride.tcx").read_bytes(), "ride.tcx")
+    assert activity.sport == "Biking"
+    assert len(activity.points) == 4  # includes the point without position

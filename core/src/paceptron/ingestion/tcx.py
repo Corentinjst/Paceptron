@@ -9,12 +9,13 @@ The XML is parsed with defusedxml, which refuses entity tricks that could make a
 file exhaust memory or read local files.
 """
 
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from xml.etree.ElementTree import Element, ParseError
 
 from defusedxml import DefusedXmlException
-from defusedxml.ElementTree import parse
+from defusedxml.ElementTree import fromstring
 
 from paceptron.ingestion.errors import UnreadableFileError
 from paceptron.ingestion.track import Track, TrackPoint
@@ -23,23 +24,37 @@ _TCX = "{http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2}"
 _EXT = "{http://www.garmin.com/xmlschemas/ActivityExtension/v2}"
 
 
+@dataclass(frozen=True, slots=True)
+class TcxActivity:
+    """Raw content of a TCX file: the sport of its first activity and every track point."""
+
+    sport: str | None
+    points: list[TrackPoint]
+
+
 def read_tcx(path: Path) -> Track:
+    return Track.from_points(parse_tcx(path.read_bytes(), path.name).points, source=path.name)
+
+
+def parse_tcx(data: bytes, name: str) -> TcxActivity:
+    """Parse TCX content without cleaning the points. `name` is used in error messages."""
     try:
-        root = parse(path).getroot()
+        root = fromstring(data)
     except (ParseError, DefusedXmlException) as error:
         raise UnreadableFileError(
-            f"{path.name} is not a valid TCX file ({error}). "
+            f"{name} is not a valid TCX file ({error}). "
             "Check that the file is complete and was exported as TCX."
         ) from error
-    if root is None or root.tag != f"{_TCX}TrainingCenterDatabase":
-        found = "none" if root is None else repr(root.tag)
+    if root.tag != f"{_TCX}TrainingCenterDatabase":
         raise UnreadableFileError(
-            f"{path.name} is XML but not a TCX file (root element is {found}). "
+            f"{name} is XML but not a TCX file (root element is {root.tag!r}). "
             "Export the activity as TCX, or use GPX or FIT."
         )
-
-    points = [_to_track_point(element) for element in root.iter(f"{_TCX}Trackpoint")]
-    return Track.from_points(points, source=path.name)
+    activity = root.find(f"{_TCX}Activities/{_TCX}Activity")
+    return TcxActivity(
+        sport=None if activity is None else activity.get("Sport"),
+        points=[_to_track_point(element) for element in root.iter(f"{_TCX}Trackpoint")],
+    )
 
 
 def _to_track_point(element: Element) -> TrackPoint:
