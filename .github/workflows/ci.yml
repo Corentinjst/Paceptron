@@ -20,14 +20,8 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --frozen
-      - name: Lint
-        run: uv run ruff check .
-      - name: Check formatting
-        run: uv run ruff format --check .
-      - name: Type-check
-        run: uv run mypy core tests scripts data
-      - name: Test
-        run: uv run pytest --cov=paceptron --cov-report=term-missing
+      - name: Checks (scripts/check.sh)
+        run: scripts/check.sh
 
   docker:
     name: Docker test image
