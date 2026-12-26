@@ -2,6 +2,7 @@
 
 import math
 
+import numpy as np
 import pytest
 
 from paceptron.physics.air import air_density_kg_m3
@@ -77,3 +78,10 @@ def test_air_density() -> None:
     # Standard atmosphere at 2000 m: 2 C and 1.007 kg/m3.
     assert air_density_kg_m3(2000.0, 2.0) == pytest.approx(1.007, abs=0.002)
     assert air_density_kg_m3(0.0, 30.0) < air_density_kg_m3(0.0, 10.0)
+
+
+def test_air_density_accepts_an_array() -> None:
+    densities = air_density_kg_m3(np.array([0.0, 2000.0]), 15.0)
+    assert densities.tolist() == pytest.approx(
+        [air_density_kg_m3(0.0, 15.0), air_density_kg_m3(2000.0, 15.0)]
+    )
