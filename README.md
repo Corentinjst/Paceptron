@@ -102,6 +102,23 @@ Rounded from the wind-tunnel values of Jeukendrup and Martin (2001) for a single
 tabulated by [Defraeye et al. (2010)](https://doi.org/10.1016/j.jbiomech.2010.01.025), who
 measured 0.270, 0.243 and 0.211 on another rider: the spread between people is large.
 
+### Wind
+
+Riding into the wind costs far more than a tailwind gives back. `paceptron.physics.weather`
+keeps the part of the wind that blows against the direction of travel:
+
+```python
+from paceptron.physics.weather import headwind_mps
+
+# 6 m/s wind coming from the west (270°), measured 10 m above the ground
+wind = headwind_mps(6.0, 270.0, segments.heading_deg)
+ride = simulate(segments, power_w=200, rider=rider, headwind_mps=wind)
+```
+
+Weather services give the wind 10 m above the ground. It is weaker at rider height, so it is
+multiplied by 0.5: an assumption, not a measurement. Other limits: crosswinds are ignored, and
+the historical wind is an average over about 25 km, without gusts, local terrain or shelter.
+
 ## Requirements
 
 - [uv](https://docs.astral.sh/uv/) (installs Python 3.12 automatically)
@@ -134,11 +151,24 @@ or published, only aggregated results. Source: I. Fister Jr., S. Rauter, D. Fist
 I. Fister, *A collection of sport activity datasets with an emphasis on powermeter data*,
 technical report, University of Maribor, 2017.
 
+### Historical weather
+
+```bash
+uv run python data/download_weather.py    # about 7 minutes, kept in data/raw/weather/
+```
+
+Needed to validate the physics on the Fister rides. To protect the athletes, only whole years
+on a 25 km grid are requested: no exact position, no ride date.
+
+[Weather data by Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), based on ERA5 from the
+Copernicus Climate Change Service. The values are converted to CSV, otherwise unchanged. The
+free API is for non-commercial use.
+
 ## Repository layout
 
 ```
 core/       pacing engine (Python package `paceptron`)
-data/       dataset download scripts (raw data in data/raw/, not versioned)
+data/       dataset and weather download scripts (raw data in data/raw/, not versioned)
 scripts/    evaluation scripts
 docs/       results
 tests/      test suite and small fixtures
