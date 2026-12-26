@@ -5,7 +5,8 @@
 Paceptron (pace + perceptron) computes the most efficient effort distribution for a cyclist
 over a GPX route and shows it on a map.
 
-> Work in progress: the foundation (M0) and route ingestion (M1) are in place.
+> Work in progress: the foundation (M0) and route ingestion (M1) are in place, the physics
+> engine (M2) is being built.
 
 ## What works so far: route ingestion
 
@@ -43,6 +44,32 @@ Measured against references ([details](docs/results/m1.md)):
 Limits: at low speed (technical mountain-bike trails), GPS jitter inflates the distance by
 about 1 to 3%. Device ascents are themselves manufacturer estimates, so they are a reference,
 not ground truth.
+
+## Physics engine: from power to speed
+
+```python
+from paceptron.physics.forces import Rider
+from paceptron.physics.simulation import simulate
+
+rider = Rider(mass_kg=80, cda_m2=0.32)  # total mass, bike included
+ride = simulate(segments, power_w=200, rider=rider)  # or one power per segment
+print(ride.total_time_s, ride.speed_mps)
+```
+
+The power at the pedals, minus about 2.4% lost in the drivetrain, fights four things:
+
+- **Air drag**, which grows with the square of the speed relative to the air. It depends on
+  the **CdA** (in m²): the frontal area of the rider multiplied by how badly it slips through
+  the air. A lower, more compact position means a smaller CdA.
+- **Rolling resistance** of the tyres, set by the coefficient **Crr**.
+- **The slope**, which dominates in climbs and pushes in descents.
+- **Inertia**: speeding up costs energy, given back when slowing down. The simulated rider
+  carries momentum from one segment to the next.
+
+Assumptions: Crr 0.005 and drivetrain efficiency 0.976 by default, speed capped at 65 km/h
+because riders brake in descents (bends are not modelled), walking pace (3.6 km/h) when the
+power is too low for the slope, and no drafting behind other riders. The engine is tested on
+cases computed by hand; it has **not been validated on real rides yet**.
 
 ## Requirements
 
