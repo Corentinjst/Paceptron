@@ -173,8 +173,23 @@ Power to speed, weather, CdA estimation (Chung method).
 
 **Prerequisite, done during M1 (passed: athlete 2 has 594 qualifying rides, see [results](docs/results/m1.md)):** an audit script counts, per rider, the bike rides containing GPS, elevation and power together (on at least 90% of points). Proposed threshold to continue: at least 30 outdoor rides for a single rider, 20 for calibration and 10 for testing. Otherwise, stop and look for another source.
 
-- [ ] Analytical tests: flat with no wind, steep climb, headwind versus tailwind
-- [ ] Time error measured on rides not used for calibration (target: median below 5%)
+Choices made:
+- Speed is simulated with inertia: the rider carries momentum from one segment to the next. It is capped at 65 km/h by default (assumed braking in descents); bends are not modelled.
+- Only the CdA is estimated, with Chung's method on each calibration ride, then the median per athlete. The total mass (80 kg) and the Crr (0.005) are assumed.
+- Riders without a power meter get a typical CdA by position, from published wind-tunnel values.
+- Historical wind comes from Open-Meteo (ERA5), requested by whole years on a 25 km grid to protect the athletes. The wind at 10 m is multiplied by 0.5 at rider height (assumption).
+- Validation on athletes 2 and 3 separately: oldest 70% of the rides for calibration, most recent 30% for testing. The protocol was committed before the test rides were evaluated, once.
+
+Results ([details](docs/results/m2.md)):
+
+- [x] Analytical tests: flat with no wind, steep climb, headwind versus tailwind
+- [ ] Time error measured on rides not used for calibration (target: median below 5% for each athlete). **Measured, target not met**: 3.9% for athlete 3 (33 rides), but 5.8% for athlete 2 (154 rides), whose simulated times are 4.8% too short in the median.
+
+What the calibration rides say about athlete 2 (the test rides were not used to look for causes):
+- The apparent CdA is not constant: about 0.38 in the first sixth of the rides, 0.30 in the fifth, 0.32 in the last. Position, bike, clothing, drafting or the power meter may have changed; the files do not say.
+- Calibrating on the 10 to 50 previous rides only does not help: 2.5% to 2.8%, against 2.7% with all the previous rides.
+- Descents steeper than 4% are simulated 13% too fast, but they are only 4% of the time.
+- The wind does not reduce the time error in a visible way.
 
 ### M3. First online version
 

@@ -26,7 +26,6 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
 from paceptron.ingestion.geo import FloatArray
-from paceptron.ingestion.reference import MAX_GAP_S
 from paceptron.ingestion.smoothing import ElevationProfile, smooth_elevation
 from paceptron.ingestion.track import Track
 from paceptron.physics.air import STANDARD_TEMPERATURE_C, air_density_kg_m3
@@ -35,9 +34,7 @@ from paceptron.physics.forces import (
     DEFAULT_DRIVETRAIN_EFFICIENCY,
     GRAVITY_MPS2,
 )
-
-MIN_SPEED_MPS = 1.0
-"""Below this speed the rider is considered stopped."""
+from paceptron.physics.steps import recorded_steps
 
 MIN_DISTANCE_M = 5000.0
 """Shortest usable distance for an estimate."""
@@ -72,10 +69,6 @@ def estimate_cda(
     """
     if not (math.isfinite(mass_kg) and mass_kg > 0):
         raise ValueError(f"mass_kg must be positive, got {mass_kg}")
-    if track.time is None:
-        raise ValueError("the track needs timestamps to estimate a CdA")
-    if track.power_w is None:
-        raise ValueError("the track needs a measured power to estimate a CdA")
     n_steps = track.n_points - 1
     if np.ndim(headwind_mps) != 0 and np.shape(headwind_mps) != (n_steps,):
         raise ValueError(
@@ -85,17 +78,11 @@ def estimate_cda(
     if profile is None:
         profile = smooth_elevation(track)
 
-    steps_m = np.diff(track.distance_m)
-    # Missing timestamps give NaN durations, which fail the comparisons below.
-    durations_s = np.diff(track.time) / np.timedelta64(1, "s")
-    # A device records at each point the power of the step that has just ended.
-    power = track.power_w[1:]
+    steps = recorded_steps(track)
+    steps_m, power, usable = steps.distance_m, steps.power_w, steps.usable
     elevation = profile.elevation_at(track.distance_m)
     rises_m = np.diff(elevation)
 
-    timed = durations_s > 0
-    raw_speed = np.divide(steps_m, durations_s, out=np.zeros(n_steps), where=timed)
-    usable = timed & (durations_s <= MAX_GAP_S) & (raw_speed >= MIN_SPEED_MPS) & np.isfinite(power)
     distance_m = float(steps_m[usable].sum())
     if distance_m < MIN_DISTANCE_M:
         raise ValueError(
@@ -103,14 +90,14 @@ def estimate_cda(
             f"continuously, with power), at least {MIN_DISTANCE_M / 1000:.0f} km are needed"
         )
 
-    speed = gaussian_filter1d(raw_speed, sigma=SPEED_SMOOTHING_STEPS, mode="nearest")
+    speed = gaussian_filter1d(steps.speed_mps, sigma=SPEED_SMOOTHING_STEPS, mode="nearest")
     point_speed = np.concatenate([speed[:1], (speed[:-1] + speed[1:]) / 2.0, speed[-1:]])
     density = air_density_kg_m3((elevation[:-1] + elevation[1:]) / 2.0, temperature_c)
     weight_n = mass_kg * GRAVITY_MPS2
     v_air = speed + headwind_mps
 
     rise_without_drag = (
-        drivetrain_efficiency * power * durations_s / weight_n
+        drivetrain_efficiency * power * steps.duration_s / weight_n
         - crr * steps_m
         - np.diff(point_speed**2) / (2.0 * GRAVITY_MPS2)
     )
