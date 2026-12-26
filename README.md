@@ -5,8 +5,9 @@
 Paceptron (pace + perceptron) computes the most efficient effort distribution for a cyclist
 over a GPX route and shows it on a map.
 
-> Work in progress: the foundation (M0) and route ingestion (M1) are in place, the physics
-> engine (M2) is being built.
+> Work in progress: the foundation (M0), route ingestion (M1) and the physics engine (M2) are
+> in place. The accuracy target of M2 is met for one of the two riders tested, not for the
+> other (see [the results](#accuracy-on-real-rides)).
 
 ## What works so far: route ingestion
 
@@ -69,7 +70,7 @@ The power at the pedals, minus about 2.4% lost in the drivetrain, fights four th
 Assumptions: Crr 0.005 and drivetrain efficiency 0.976 by default, speed capped at 65 km/h
 because riders brake in descents (bends are not modelled), walking pace (3.6 km/h) when the
 power is too low for the slope, and no drafting behind other riders. The engine is tested on
-cases computed by hand; it has **not been validated on real rides yet**.
+cases computed by hand and [on real rides](#accuracy-on-real-rides).
 
 ### Finding the CdA
 
@@ -119,6 +120,21 @@ Weather services give the wind 10 m above the ground. It is weaker at rider heig
 multiplied by 0.5: an assumption, not a measurement. Other limits: crosswinds are ignored, and
 the historical wind is an average over about 25 km, without gusts, local terrain or shelter.
 
+### Accuracy on real rides
+
+Each ride of the test set is replayed with its measured power, and the simulated time is
+compared with the real moving time ([details](docs/results/m2.md)). The CdA comes from older
+rides of the same athlete. Target: a median error below 5% for each athlete.
+
+| Athlete (Fister collection) | Test rides | Median absolute error | Median error | Target |
+| --- | ---: | ---: | ---: | --- |
+| 2, long-distance triathlete | 154 | 5.8% | -4.8% (too fast) | **not met** |
+| 3, road cyclist | 33 | 3.9% | +1.1% | met |
+
+The apparent CdA of athlete 2 changes over the years, so a single value does not describe
+them well. Mass, position and bike are unknown, and riding behind others cannot be detected.
+Taking the historical wind into account barely changes the time error.
+
 ## Requirements
 
 - [uv](https://docs.astral.sh/uv/) (installs Python 3.12 automatically)
@@ -151,10 +167,11 @@ or published, only aggregated results. Source: I. Fister Jr., S. Rauter, D. Fist
 I. Fister, *A collection of sport activity datasets with an emphasis on powermeter data*,
 technical report, University of Maribor, 2017.
 
-### Historical weather
+### Historical weather and physics report
 
 ```bash
 uv run python data/download_weather.py    # about 7 minutes, kept in data/raw/weather/
+uv run python scripts/physics_report.py   # calibration rides only, printed
 ```
 
 Needed to validate the physics on the Fister rides. To protect the athletes, only whole years
