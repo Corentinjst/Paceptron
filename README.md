@@ -53,10 +53,8 @@ not ground truth.
 
 ```bash
 uv sync                                   # install dependencies
-uv run ruff check .                       # lint
 uv run ruff format .                      # format
-uv run mypy core tests scripts data       # type-check (strict)
-uv run pytest --cov=paceptron             # run tests with coverage
+scripts/check.sh                          # every CI check: lint, format, types, data, tests
 ```
 
 ### Docker test image

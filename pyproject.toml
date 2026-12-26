@@ -37,6 +37,7 @@ known-first-party = ["paceptron"]
 
 [tool.mypy]
 strict = true
+files = ["core", "tests", "scripts", "data"]
 python_version = "3.12"
 
 [tool.pytest.ini_options]
