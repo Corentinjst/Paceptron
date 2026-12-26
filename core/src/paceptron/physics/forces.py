@@ -18,6 +18,10 @@ GRAVITY_MPS2 = 9.80665
 STANDARD_AIR_DENSITY = 1.225
 """Air density at sea level and 15 C, in kg/m3."""
 
+DEFAULT_CRR = 0.005
+DEFAULT_DRIVETRAIN_EFFICIENCY = 0.976
+"""Assumed values, used when nothing better is known."""
+
 _MAX_STEADY_SPEED_MPS = 200.0
 
 
@@ -28,8 +32,8 @@ class Rider:
     mass_kg: float
     """Total mass: rider, bike and equipment."""
     cda_m2: float
-    crr: float = 0.005
-    drivetrain_efficiency: float = 0.976
+    crr: float = DEFAULT_CRR
+    drivetrain_efficiency: float = DEFAULT_DRIVETRAIN_EFFICIENCY
 
     def __post_init__(self) -> None:
         if not (math.isfinite(self.mass_kg) and self.mass_kg > 0):
