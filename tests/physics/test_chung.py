@@ -10,58 +10,12 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from paceptron.ingestion.geo import FloatArray
-from paceptron.ingestion.segmentation import Segments
 from paceptron.ingestion.track import Track
 from paceptron.physics.chung import estimate_cda
-from paceptron.physics.forces import Rider
-from paceptron.physics.simulation import simulate
 
-TrackFactory = Callable[[FloatArray, FloatArray], Track]
 RideFactory = Callable[..., Track]
 
-START = np.datetime64("2026-06-01T08:00:00", "ms")
-LENGTH_M = 20_000.0
-CELL_M = 10.0
-
-
-def elevation_at(distance_m: FloatArray) -> FloatArray:
-    """Rolling terrain: 20 m high hills every 2 km, up to about 6%."""
-    elevation: FloatArray = 200.0 + 20.0 * np.sin(2 * np.pi * distance_m / 2000.0)
-    return elevation
-
-
-@pytest.fixture
-def make_ride(northbound_track: TrackFactory) -> RideFactory:
-    """Simulate a hilly ride with a known CdA, recorded once per second."""
-
-    def make(cda_m2: float, headwind_mps: float = 0.0, mass_kg: float = 80.0) -> Track:
-        bounds = np.arange(0.0, LENGTH_M + CELL_M, CELL_M)
-        heights = elevation_at(bounds)
-        power = 200.0 + 60.0 * np.sin(2 * np.pi * bounds[:-1] / 3100.0)
-        ride = simulate(
-            Segments(
-                start_m=bounds[:-1],
-                end_m=bounds[1:],
-                start_elevation_m=heights[:-1],
-                end_elevation_m=heights[1:],
-                heading_deg=np.zeros(len(power)),
-            ),
-            power,
-            Rider(mass_kg=mass_kg, cda_m2=cda_m2),
-            headwind_mps=headwind_mps,
-            max_speed_mps=40.0,  # no braking
-        )
-        clock = np.concatenate([[0.0], np.cumsum(ride.time_s)])
-        seconds = np.arange(0.0, clock[-1])
-        distance: FloatArray = np.interp(seconds, clock, bounds)
-        return replace(
-            northbound_track(distance, elevation_at(distance)),
-            time=START + (seconds * 1000).astype("timedelta64[ms]"),
-            power_w=np.interp(distance, bounds[:-1], power),
-        )
-
-    return make
+LENGTH_M = 20_000.0  # length of the rides of the make_ride fixture
 
 
 @pytest.mark.parametrize("cda", [0.25, 0.32, 0.40])
