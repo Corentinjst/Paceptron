@@ -71,6 +71,37 @@ because riders brake in descents (bends are not modelled), walking pace (3.6 km/
 power is too low for the slope, and no drafting behind other riders. The engine is tested on
 cases computed by hand; it has **not been validated on real rides yet**.
 
+### Finding the CdA
+
+The CdA is rarely known. There are two ways to get a value, and both are **estimates**.
+
+**From a ride with a power meter** (Chung's "virtual elevation" method). Power and speed tell
+how steep the road must have been: slow despite a high power means climbing. Adding up these
+slopes draws a virtual elevation profile, which depends on the CdA. The right CdA is the one
+that makes it match the real profile.
+
+```python
+from paceptron.physics.chung import estimate_cda
+
+estimate = estimate_cda(track, mass_kg=80)
+print(estimate.cda_m2, estimate.rmse_m)  # rmse_m: gap between the two profiles
+```
+
+Stops, recording gaps and points without power are skipped. Mass and Crr are assumed, so an
+error on them ends up in the CdA, and so do an unknown wind, braking or drafting.
+
+**From the riding position**, without any sensor (`paceptron.physics.position`):
+
+| Position | Typical CdA (m²) |
+| --- | ---: |
+| Hands on the tops | 0.36 |
+| Hands in the drops | 0.31 |
+| Time-trial bars | 0.25 |
+
+Rounded from the wind-tunnel values of Jeukendrup and Martin (2001) for a single rider, as
+tabulated by [Defraeye et al. (2010)](https://doi.org/10.1016/j.jbiomech.2010.01.025), who
+measured 0.270, 0.243 and 0.211 on another rider: the spread between people is large.
+
 ## Requirements
 
 - [uv](https://docs.astral.sh/uv/) (installs Python 3.12 automatically)
